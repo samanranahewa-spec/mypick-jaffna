@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyPick Jaffna | Your Journey, Our Priority</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+:root{--purple:#6038d5;--dark:#28165f;--light:#f5f1ff;--orange:#ffad72}
+html{scroll-behavior:smooth}
+body{background:#fff;color:#21183c;line-height:1.5}
+header{background:#fff;padding:16px 7%;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:0 2px 12px #ddd;position:sticky;top:0;z-index:100}
+.logo{font-size:30px;font-weight:bold;color:var(--purple)}
+nav{display:flex;flex-wrap:wrap;gap:14px}
+nav a{color:#333;text-decoration:none;font-weight:bold;font-size:14px}
+nav a:hover{color:var(--purple)}
+.btn{display:inline-block;background:var(--purple);color:white;padding:12px 20px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:bold}
+.btn:hover{background:#4825b5}
+.hero{background:linear-gradient(120deg,#f1ebff,#fff0e5);padding:75px 8%;display:flex;align-items:center;justify-content:space-between;gap:35px}
+.hero-content{max-width:570px}
+.hero h1{font-size:54px;line-height:1.15;margin-bottom:18px}
+.hero h1 span{color:var(--purple)}
+.hero p{color:#666;font-size:18px;line-height:1.7;margin-bottom:25px}
+.hero img{width:43%;max-height:360px;object-fit:cover;border-radius:20px}
+.tag{display:inline-block;background:#e7ddff;color:#4825b5;padding:7px 13px;border-radius:20px;font-weight:bold;margin-bottom:16px}
+.booking{max-width:1100px;margin:35px auto;padding:28px;background:white;box-shadow:0 5px 30px #ddd;border-radius:15px}
+.booking h2{margin-bottom:18px}
+.booking-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:7px;font-size:14px;background:white;margin-bottom:12px}
+.section{padding:65px 8%}
+.section-title{font-size:32px;margin-bottom:10px}
+.subtitle{color:#888;margin-bottom:28px}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.service-card{padding:24px;border:1px solid #eee;border-radius:12px;text-align:center;cursor:pointer;transition:.2s;background:white}
+.service-card:hover{transform:translateY(-5px);border-color:var(--purple);box-shadow:0 8px 20px #ddd}
+.service-icon{font-size:40px;margin-bottom:12px}
+.service-card p{font-size:13px;color:#888}
+.dark-section{background:var(--dark);color:white}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{padding:24px;background:#ffffff12;border-radius:12px}
+.step h3{color:var(--orange);margin-bottom:12px}
+.step p{color:#ddd}
+.forms{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.form-box{border:1px solid #eee;padding:24px;border-radius:12px}
+.form-box h3{margin-bottom:15px}
+.locations{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.location{background:var(--light);padding:13px;text-align:center;border-radius:8px;font-size:13px;font-weight:bold}
+.cta{background:var(--purple);color:white;text-align:center;padding:60px 20px}
+.cta h2{font-size:34px;margin-bottom:12px}
+.cta p{margin-bottom:22px}
+footer{background:#19132d;color:white;padding:40px 8%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:25px}
+footer h2{color:#a88cff}
+footer a{display:block;color:#ddd;text-decoration:none;margin-top:10px}
+#message{margin-top:14px;color:var(--purple);font-weight:bold;line-height:1.6}
+.auth-container{display:none;position:fixed;inset:0;background:#0009;z-index:9999;justify-content:center;align-items:center;padding:15px}
+.auth-box{background:white;width:100%;max-width:420px;padding:28px;border-radius:18px;position:relative}
+.auth-box h2{color:var(--purple);margin-bottom:8px}
+.auth-box p{color:#888;margin-bottom:16px}
+.auth-box input{margin-bottom:11px}
+.auth-box button{width:100%;margin-top:6px}
+.auth-close{position:absolute;right:16px;top:12px;border:0;background:none;font-size:26px;cursor:pointer;width:auto!important;color:#555}
+.auth-link{color:var(--purple);cursor:pointer;font-weight:bold}
+.auth-message{font-size:13px;margin-top:12px;color:var(--purple)}
+#customerDashboard{display:none;padding:25px;background:var(--light);border-radius:12px;margin:25px 8%}
+@media(max-width:850px){
+header{flex-wrap:wrap}nav{width:100%}
+.hero{flex-direction:column;text-align:center;padding:55px 7%}
+.hero h1{font-size:42px}.hero img{width:100%;max-height:280px}
+.booking{margin:25px 5%}.booking-form{grid-template-columns:1fr}
+.services{grid-template-columns:repeat(2,1fr)}
+.steps,.forms{grid-template-columns:1fr}
+.locations{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:420px){.services{grid-template-columns:1fr}.hero h1{font-size:36px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MyPick</div>
+<nav>
+<a href="#home">Home</a><a href="#services">Services</a><a href="#how">How It Works</a>
+<a href="#driver">Become a Driver</a><a href="#owner">Vehicle Owners</a><a href="#locations">Jaffna Areas</a>
+</nav>
+<button class="btn" onclick="openAuth('login')">Customer Login</button>
+</header>
+
+<section class="hero" id="home">
+<div class="hero-content">
+<span class="tag">SERVICE AREA: JAFFNA DISTRICT ONLY</span>
+<h1>Your Journey,<br>Our <span>Priority.</span></h1>
+<p>Welcome to MyPick Jaffna. Book rides and deliveries within Jaffna District. Travel comfortably and connect with local independent drivers.</p>
+<a href="#booking" class="btn">Book Your Ride →</a>
+<button class="btn" style="margin-left:8px;background:#28165f" onclick="openAuth('register')">Create Account</button>
+</div>
+<img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=900" alt="MyPick transport service">
+</section>
+
+<div class="booking" id="booking">
+<h2>Where Would You Like To Go in Jaffna?</h2>
+<form class="booking-form" id="rideForm">
+<input type="text" id="pickup" placeholder="Pickup location in Jaffna" required>
+<input type="text" id="destination" placeholder="Destination in Jaffna" required>
+<select id="vehicle">
+<option value="MyPick Tuk">MyPick Tuk</option><option value="MyPick Bike">MyPick Bike</option>
+<option value="MyPick Car">MyPick Car</option><option value="MyPick Mini Car">MyPick Mini Car</option>
+<option value="MyPick Van">MyPick Van</option><option value="MyPick Delivery">MyPick Delivery</option>
+<option value="MyPick Express">MyPick Express</option><option value="MyPick Truck">MyPick Truck</option>
+</select>
+<button type="submit" class="btn">Find A Ride</button>
+</form>
+<div id="message"></div>
+<p style="font-size:12px;color:#888;margin-top:10px">Service area: Jaffna District only. Live driver matching is not connected yet.</p>
+</div>
+
+<section class="section" id="services">
+<h2 class="section-title">Our Services in Jaffna</h2><p class="subtitle">Choose the transport or delivery service you need.</p>
+<div class="services">
+<div class="service-card" onclick="chooseVehicle('MyPick Tuk')"><div class="service-icon">🛺</div><h3>MyPick Tuk</h3><p>Three-wheeler rides</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Bike')"><div class="service-icon">🏍️</div><h3>MyPick Bike</h3><p>Motorcycle rides</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Car')"><div class="service-icon">🚗</div><h3>MyPick Car</h3><p>Comfortable car rides</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Mini Car')"><div class="service-icon">🚙</div><h3>MyPick Mini Car</h3><p>Affordable travel</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Van')"><div class="service-icon">🚐</div><h3>MyPick Van</h3><p>Group transportation</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Delivery')"><div class="service-icon">📦</div><h3>MyPick Delivery</h3><p>Parcel delivery</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Express')"><div class="service-icon">⚡</div><h3>MyPick Express</h3><p>Express delivery</p></div>
+<div class="service-card" onclick="chooseVehicle('MyPick Truck')"><div class="service-icon">🚚</div><h3>MyPick Truck</h3><p>Goods transportation</p></div>
+</div>
+</section>
+
+<section class="section dark-section" id="how">
+<h2 class="section-title">How MyPick Works</h2><p class="subtitle" style="color:#ddd">Three simple steps to your destination.</p>
+<div class="steps">
+<div class="step"><h3>01. Enter Locations</h3><p>Enter your pickup and destination within Jaffna District.</p></div>
+<div class="step"><h3>02. Choose Vehicle</h3><p>Select the vehicle or delivery service that suits your needs.</p></div>
+<div class="step"><h3>03. Connect</h3><p>When the platform is fully connected, you can match with a driver and follow your trip.</p></div>
+</div>
+</section>
+
+<section class="section" id="driver">
+<h2 class="section-title">Become a MyPick Driver in Jaffna</h2>
+<p class="subtitle">Independent drivers in Jaffna District can submit an application.</p>
+<div class="forms">
+<div class="form-box">
+<h3>Driver Registration</h3>
+<form onsubmit="register(event,'Driver')">
+<input type="text" placeholder="Full Name" required><input type="tel" placeholder="Mobile Number" required>
+<input type="email" placeholder="Email Address"><input type="text" placeholder="NIC Number" required>
+<input type="text" placeholder="Driving Licence Number" required>
+<select required><option value="">Select your Jaffna area</option><option>Jaffna Town</option><option>Nallur</option><option>Chavakachcheri</option><option>Point Pedro</option><option>Chunnakam</option><option>Kopay</option><option>Tellippalai</option><option>Manipay</option><option>Karainagar</option><option>Velanai</option><option>Other area in Jaffna</option></select>
+<select required><option value="">Select Vehicle Type</option><option>Three Wheeler</option><option>Motorcycle</option><option>Car</option><option>Van</option><option>Truck</option></select>
+<button class="btn" type="submit">Register as Driver</button>
+</form>
+</div>
+<div class="form-box" id="owner">
+<h3>Vehicle Owner Registration</h3>
+<form onsubmit="register(event,'Vehicle Owner')">
+<input type="text" placeholder="Owner Name" required><input type="tel" placeholder="Mobile Number" required>
+<input type="email" placeholder="Email Address" required><input type="text" placeholder="Vehicle Registration Number" required>
+<input type="number" placeholder="Number of Vehicles" min="1" required>
+<select required><option value="">Select your Jaffna area</option><option>Jaffna Town</option><option>Nallur</option><option>Chavakachcheri</option><option>Point Pedro</option><option>Chunnakam</option><option>Kopay</option><option>Tellippalai</option><option>Manipay</option><option>Karainagar</option><option>Velanai</option><option>Other area in Jaffna</option></select>
+<button class="btn" type="submit">Register as Vehicle Owner</button>
+</form>
+</div>
+</div>
+</section>
+
+<section class="section" id="locations">
+<h2 class="section-title">MyPick Service Areas – Jaffna</h2>
+<p class="subtitle">This demo is configured for Jaffna District only. Confirm local coverage before launch.</p>
+<div class="locations">
+<div class="location">Jaffna Town</div><div class="location">Nallur</div><div class="location">Chavakachcheri</div><div class="location">Point Pedro</div>
+<div class="location">Chunnakam</div><div class="location">Kopay</div><div class="location">Tellippalai</div><div class="location">Manipay</div>
+<div class="location">Sandilipay</div><div class="location">Uduvil</div><div class="location">Karainagar</div><div class="location">Velanai</div>
+<div class="location">Kayts</div><div class="location">Delft</div><div class="location">Karaveddy</div><div class="location">Maruthankerny</div>
+</div>
+</section>
+
+<section class="cta"><h2>Where To Next, Jaffna?</h2><p>Your Journey Starts With MyPick.</p>
+<a href="#booking" class="btn" style="background:white;color:#6038d5">Book Your Ride</a></section>
+
+<footer>
+<div><h2>MyPick</h2><p>Your Journey, Our Priority.</p><p>Made for Sri Lanka 🇱🇰</p><p>Initial service area: Jaffna District</p></div>
+<div><h3>Quick Links</h3><a href="#home">Home</a><a href="#services">Services</a><a href="#driver">Become a Driver</a></div>
+<div><h3>Contact</h3><a href="mailto:hello@mypick.lk">hello@mypick.lk</a><a href="#owner">Vehicle Owners</a></div>
+</footer>
+
+<div class="auth-container" id="authContainer"><div class="auth-box">
+<button class="auth-close" onclick="closeAuth()">×</button>
+<div id="loginForm"><h2>Welcome Back!</h2><p>Login to your MyPick account.</p>
+<form onsubmit="customerLogin(event)"><input id="loginEmail" type="email" placeholder="Email Address" required>
+<input id="loginPassword" type="password" placeholder="Password" required><button class="btn" type="submit">Login</button></form>
+<p style="margin-top:18px">Don't have an account? <span class="auth-link" onclick="showRegister()">Register Now</span></p></div>
+<div id="registerForm" style="display:none"><h2>Create Account</h2><p>Join the MyPick Jaffna community.</p>
+<form onsubmit="customerRegister(event)"><input id="regName" type="text" placeholder="Full Name" required>
+<input id="regPhone" type="tel" placeholder="Mobile Number" required><input id="regEmail" type="email" placeholder="Email Address" required>
+<input id="regPassword" type="password" placeholder="Create Password" minlength="8" required>
+<input id="regConfirm" type="password" placeholder="Confirm Password" minlength="8" required>
+<button class="btn" type="submit">Create My Account</button></form>
+<p style="margin-top:18px">Already have an account? <span class="auth-link" onclick="showLogin()">Login</span></p></div>
+<div class="auth-message" id="authMessage"></div>
+</div></div>
+
+<div id="customerDashboard"><h2>Welcome to MyPick Jaffna!</h2><p id="customerWelcome"></p><br>
+<button class="btn" onclick="closeAuth();document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book a Ride</button>
+<button class="btn" onclick="customerLogout()" style="background:#28165f">Logout</button></div>
+
+<script>
+function chooseVehicle(name){document.getElementById("vehicle").value=name;document.getElementById("booking").scrollIntoView({behavior:"smooth"});}
+document.getElementById("rideForm").addEventListener("submit",function(event){
+event.preventDefault();const p=document.getElementById("pickup").value.trim();const d=document.getElementById("destination").value.trim();const v=document.getElementById("vehicle").value;
+document.getElementById("message").textContent="Booking preview created. Vehicle: "+v+" | Pickup: "+p+" | Destination: "+d+". Live driver matching is not connected yet.";
+});
+function register(event,type){event.preventDefault();alert(type+" application form completed. A secure backend is required to receive and store applications.");event.target.reset();}
+function openAuth(page){document.getElementById("authContainer").style.display="flex";page==="register"?showRegister():showLogin();}
+function closeAuth(){document.getElementById("authContainer").style.display="none";}
+function showLogin(){document.getElementById("loginForm").style.display="block";document.getElementById("registerForm").style.display="none";document.getElementById("authMessage").textContent="";}
+function showRegister(){document.getElementById("loginForm").style.display="none";document.getElementById("registerForm").style.display="block";document.getElementById("authMessage").textContent="";}
+function customerRegister(event){
+event.preventDefault();const name=document.getElementById("regName").value.trim();const phone=document.getElementById("regPhone").value.trim();const email=document.getElementById("regEmail").value.trim().toLowerCase();const password=document.getElementById("regPassword").value;const confirm=document.getElementById("regConfirm").value;const msg=document.getElementById("authMessage");
+if(password!==confirm){msg.textContent="Passwords do not match.";return;}
+const users=JSON.parse(localStorage.getItem("mypickJaffnaCustomers")||"[]");
+if(users.some(u=>u.email===email)){msg.textContent="Account already exists. Please login.";return;}
+users.push({name:name,phone:phone,email:email,password:password});localStorage.setItem("mypickJaffnaCustomers",JSON.stringify(users));
+document.getElementById("regPassword").value="";document.getElementById("regConfirm").value="";showLogin();document.getElementById("authMessage").textContent="Registration successful. Please login.";
+}
+function customerLogin(event){
+event.preventDefault();const email=document.getElementById("loginEmail").value.trim().toLowerCase();const password=document.getElementById("loginPassword").value;
+const users=JSON.parse(localStorage.getItem("mypickJaffnaCustomers")||"[]");const user=users.find(u=>u.email===email&&u.password===password);
+if(!user){document.getElementById("authMessage").textContent="Invalid email or password.";return;}
+document.getElementById("authContainer").style.display="none";document.getElementById("customerDashboard").style.display="block";
+document.getElementById("customerWelcome").textContent="Hello "+user.name+"! Welcome to MyPick Jaffna.";document.getElementById("customerDashboard").scrollIntoView({behavior:"smooth"});
+}
+function customerLogout(){document.getElementById("customerDashboard").style.display="none";document.getElementById("loginPassword").value="";alert("You have logged out.");}
+</script>
+</body>
+</html>
