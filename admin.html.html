@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b36">
+<title>Soul Knits Clothing | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b36;--blue:#183b70;--gold:#e6b84b;--bg:#f4f6fa;--ink:#182033;--muted:#687084;--line:#e3e7ef;--green:#16834b;--red:#b83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+header{background:var(--navy);color:white;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:1px}.brand small{display:block;font-size:10px;color:#d7ddeb;letter-spacing:2px;margin-top:3px}
+.wrap{max-width:1200px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:0 6px 22px #14213b08}
+.login{max-width:420px;margin:9vh auto}.login h1{margin:0 0 8px;color:var(--navy)}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}input,select{width:100%;padding:11px;border:1px solid #d7dce7;border-radius:7px;background:white;color:var(--ink)}
+.btn{border:0;border-radius:7px;padding:11px 15px;background:var(--navy);color:white;font-weight:700}.btn.gold{background:var(--gold);color:#17213a}.btn.light{background:#edf0f6;color:var(--navy)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar h1{margin:0;color:var(--navy);font-size:25px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab{border:1px solid var(--line);background:white;padding:9px 14px;border-radius:20px}.tab.active{background:var(--navy);color:white}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.filters input{max-width:300px}.filters select{max-width:190px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#fafbfc}
+.pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf0f6;font-size:11px;font-weight:700}.pill.pending{background:#fff3d6;color:#805b00}.pill.delivered,.pill.paid{background:#e5f6ec;color:#12683b}.pill.cancelled{background:#fde8e8;color:#a32424}
+.actions{display:flex;gap:6px;align-items:center}.actions select{min-width:125px;padding:7px;font-size:12px}.small{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}
+.product-row{display:grid;grid-template-columns:1fr 120px 120px 110px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.product-name{font-weight:700}.product-row input{padding:8px}.msg{margin-top:12px;padding:11px;border-radius:7px;background:#eef3ff;color:#20345d;font-size:13px;line-height:1.45;display:none}.msg.show{display:block}.danger{color:var(--red)}
+#app{display:none}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.product-row{grid-template-columns:1fr 90px;}.product-row .save-stock{grid-column:2}.wrap{margin:18px auto;padding:0 12px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SOUL KNITS CLOTHING<small>STORE ADMINISTRATION</small></div><button id="logout" class="btn light" style="display:none">Sign out</button></header>
+
+<main id="loginView" class="wrap">
+  <section class="panel login">
+    <h1>Admin sign in</h1>
+    <p class="muted">Sign in using the admin account created in Supabase Authentication. Customer accounts cannot access this dashboard.</p>
+    <form id="loginForm">
+      <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginBtn" class="btn gold" style="width:100%;margin-top:18px">SIGN IN</button>
+    </form>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+</main>
+
+<main id="app" class="wrap">
+  <div class="toolbar"><div><h1>Admin Dashboard</h1><div class="muted">Manage store orders and product stock.</div></div><button id="refresh" class="btn light">Refresh data</button></div>
+  <section class="stats">
+    <div class="panel stat"><span class="muted">Total orders</span><strong id="totalOrders">0</strong></div>
+    <div class="panel stat"><span class="muted">Pending</span><strong id="pendingOrders">0</strong></div>
+    <div class="panel stat"><span class="muted">Paid</span><strong id="paidOrders">0</strong></div>
+    <div class="panel stat"><span class="muted">Order value</span><strong id="orderValue">Rs. 0</strong></div>
+  </section>
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="orders">Orders</button>
+      <button class="tab" data-tab="stock">Product stock</button>
+    </div>
+    <div id="ordersPane">
+      <div class="filters">
+        <input id="search" placeholder="Search name, phone or order number">
+        <select id="statusFilter"><option value="">All order statuses</option><option>pending</option><option>confirmed</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option></select>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Delivery</th><th>Items</th><th>Total</th><th>Payment</th><th>Order status</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading orders...</td></tr></tbody></table></div>
+    </div>
+    <div id="stockPane" style="display:none">
+      <p class="muted">Update the available quantity for each product. Changes are saved to the Supabase products table.</p>
+      <div id="stockList"><div class="empty">Loading products...</div></div>
+    </div>
+    <div id="appMsg" class="msg"></div>
+  </section>
+</main>
+<script>
+(() => {
+  // Public project settings only. Never add a service_role or secret key here.
+  const SUPABASE_URL = "https://bvvwrigfixhoztwdijer.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Vtz_aYAPTq43nZr3xdnc5Q_zYkFyCeK";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let orders = [], items = [], products = [];
+  const money = n => "Rs. " + Number(n || 0).toLocaleString("en-LK",{maximumFractionDigits:2});
+  const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function message(id,text){const el=$(id);el.textContent=text;el.classList.add("show")}
+  function clearMessage(id){const el=$(id);el.textContent="";el.classList.remove("show")}
+  function showApp(){ $("loginView").style.display="none";$("app").style.display="block";$("logout").style.display="inline-block";loadAll(); }
+  function showLogin(){ $("loginView").style.display="block";$("app").style.display="none";$("logout").style.display="none"; }
+  async function verifyAdmin(){
+    const {data:{user},error}=await db.auth.getUser();
+    if(error||!user){showLogin();return}
+    const {data,error:adminError}=await db.from("store_admins").select("user_id").eq("user_id",user.id).maybeSingle();
+    if(adminError||!data){await db.auth.signOut();showLogin();message("loginMsg","This account is not authorised as a store admin. Add its user ID to public.store_admins in Supabase.");return}
+    showApp();
+  }
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();clearMessage("loginMsg");
+    const btn=$("loginBtn");btn.disabled=true;btn.textContent="SIGNING IN...";
+    const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    btn.disabled=false;btn.textContent="SIGN IN";
+    if(error){message("loginMsg",error.message);return}
+    await verifyAdmin();
+  });
+  $("logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin()});
+  async function loadAll(){
+    clearMessage("appMsg");
+    $("ordersBody").innerHTML='<tr><td colspan="7" class="empty">Loading orders...</td></tr>';
+    const [o,i,p]=await Promise.all([
+      db.from("orders").select("id,order_number,customer_name,phone,delivery_address,district,payment_method,payment_status,order_status,total_amount,customer_note,created_at").order("created_at",{ascending:false}).limit(200),
+      db.from("order_items").select("order_id,product_name,selected_size,quantity,unit_price").limit(1000),
+      db.from("products").select("id,name,category,price,stock_quantity,is_active").order("category").order("name")
+    ]);
+    if(o.error||i.error||p.error){
+      const errors=[o.error,i.error,p.error].filter(Boolean).map(x=>x.message).join(" | ");
+      message("appMsg","Could not load dashboard data: "+errors+" Check the admin SQL policies and grants.");
+      $("ordersBody").innerHTML='<tr><td colspan="7" class="empty">Data could not be loaded.</td></tr>';return;
+    }
+    orders=o.data||[];items=i.data||[];products=p.data||[];
+    renderStats();renderOrders();renderStock();
+  }
+  function renderStats(){
+    $("totalOrders").textContent=orders.length;
+    $("pendingOrders").textContent=orders.filter(o=>o.order_status==="pending").length;
+    $("paidOrders").textContent=orders.filter(o=>o.payment_status==="paid").length;
+    $("orderValue").textContent=money(orders.reduce((s,o)=>s+Number(o.total_amount||0),0));
+  }
+  function renderOrders(){
+    const q=$("search").value.trim().toLowerCase(),status=$("statusFilter").value;
+    const filtered=orders.filter(o=>{
+      const hay=[o.order_number,o.customer_name,o.phone,o.id].join(" ").toLowerCase();
+      return (!q||hay.includes(q))&&(!status||o.order_status===status);
+    });
+    $("ordersBody").innerHTML=filtered.length?filtered.map(o=>{
+      const orderItems=items.filter(i=>i.order_id===o.id);
+      const itemText=orderItems.map(i=>`${esc(i.product_name)} · ${esc(i.selected_size)} × ${Number(i.quantity)}`).join("<br>")||"No items";
+      const orderNo=o.order_number?("#"+esc(o.order_number)):"#"+esc(String(o.id).slice(0,8));
+      const statusOpts=["pending","confirmed","processing","shipped","delivered","cancelled"].map(s=>`<option value="${s}" ${o.order_status===s?"selected":""}>${s}</option>`).join("");
+      const payOpts=["pending","paid","failed","refunded"].map(s=>`<option value="${s}" ${o.payment_status===s?"selected":""}>${s}</option>`).join("");
+      return `<tr><td><b>${orderNo}</b><div class="small">${new Date(o.created_at).toLocaleString()}</div></td>
+      <td><b>${esc(o.customer_name)}</b><div>${esc(o.phone)}</div><div class="small">${esc(o.payment_method)}</div></td>
+      <td>${esc(o.delivery_address)}<div class="small">${esc(o.district)}</div>${o.customer_note?`<div class="small">Note: ${esc(o.customer_note)}</div>`:""}</td>
+      <td>${itemText}</td><td><b>${money(o.total_amount)}</b></td>
+      <td><select data-payment="${esc(o.id)}">${payOpts}</select></td>
+      <td><div class="actions"><select data-status="${esc(o.id)}">${statusOpts}</select><button class="btn" data-save-order="${esc(o.id)}">Save</button></div></td></tr>`;
+    }).join(""):'<tr><td colspan="7" class="empty">No matching orders.</td></tr>';
+  }
+  async function saveOrder(id){
+    const status=document.querySelector(`[data-status="${CSS.escape(id)}"]`).value;
+    const payment=document.querySelector(`[data-payment="${CSS.escape(id)}"]`).value;
+    const {error}=await db.from("orders").update({order_status:status,payment_status:payment}).eq("id",id);
+    if(error){message("appMsg","Could not update order: "+error.message);return}
+    const o=orders.find(x=>x.id===id);if(o){o.order_status=status;o.payment_status=payment}
+    renderStats();message("appMsg","Order updated successfully.");
+  }
+  $("ordersBody").addEventListener("click",e=>{const b=e.target.closest("[data-save-order]");if(b)saveOrder(b.dataset.saveOrder)});
+  function renderStock(){
+    $("stockList").innerHTML=products.length?products.map(p=>`<div class="product-row">
+      <div><div class="product-name">${esc(p.name)}</div><div class="small">${esc(p.category)} · ${money(p.price)} · ${p.is_active?"Active":"Hidden"}</div></div>
+      <div><label>Stock qty</label><input type="number" min="0" step="1" value="${Number(p.stock_quantity)}" data-stock="${esc(p.id)}"></div>
+      <div><label>Visibility</label><select data-active="${esc(p.id)}"><option value="true" ${p.is_active?"selected":""}>Active</option><option value="false" ${!p.is_active?"selected":""}>Hidden</option></select></div>
+      <div class="save-stock"><button class="btn" data-save-stock="${esc(p.id)}">Save</button></div>
+    </div>`).join(""):'<div class="empty">No products found.</div>';
+  }
+  async function saveStock(id){
+    const qty=Number(document.querySelector(`[data-stock="${CSS.escape(id)}"]`).value);
+    const active=document.querySelector(`[data-active="${CSS.escape(id)}"]`).value==="true";
+    if(!Number.isInteger(qty)||qty<0){message("appMsg","Stock must be a whole number of 0 or more.");return}
+    const {error}=await db.from("products").update({stock_quantity:qty,is_active:active}).eq("id",id);
+    if(error){message("appMsg","Could not update product: "+error.message);return}
+    const p=products.find(x=>x.id===id);if(p){p.stock_quantity=qty;p.is_active=active}
+    message("appMsg","Product stock updated successfully.");
+  }
+  $("stockList").addEventListener("click",e=>{const b=e.target.closest("[data-save-stock]");if(b)saveStock(b.dataset.saveStock)});
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));
+    $("ordersPane").style.display=t.dataset.tab==="orders"?"block":"none";
+    $("stockPane").style.display=t.dataset.tab==="stock"?"block":"none";
+  }));
+  $("search").addEventListener("input",renderOrders);$("statusFilter").addEventListener("change",renderOrders);
+  $("refresh").addEventListener("click",loadAll);
+  verifyAdmin();
+})();
+</script>
+</body>
+</html>
